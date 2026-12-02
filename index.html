@@ -133,9 +133,10 @@ function grade(n){
  if(q.text){var raw=norm(a);return q.check(raw.split(" "),raw)}
  return a[0]===q.a[0]?1:(q.half&&q.half.indexOf(a[0])>=0?0.5:0)}
 function fmt(x){return String(x).replace(".",",")}
+var MSG=["Без стараний нет ответа!","Нужно хотя-бы попробовать!","Не попробуешь — не узнаешь!","Ответ откроется, когда попробуешь сам!"];
 var i=0,ans=[],nick="";
 var $=function(id){return document.getElementById(id)};
-function screen(id){["start","quiz","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)})}
+function screen(id){["start","quiz","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0)}
 $("nick").oninput=function(){
  var v=$("nick").value.trim();
  $("go").disabled=v.length<3||v.length>32;
@@ -182,6 +183,8 @@ function finish(){
    bad++;
    var you=!has(n)?"нет ответа":q.text?ans[n].trim():q.o[ans[n][0]];
    var right=q.text?q.shown:q.a.map(function(k){return q.o[k]}).join(", ");
+   if(!has(n)){Q[n]._skip=true;Q[n]._msg=MSG[Math.floor(Math.random()*MSG.length)];html+='<div class="rev"><b>'+(n+1)+'. <span class="qq"></span></b><div class="pts skip"></div></div>';return}
+   Q[n]._skip=false;
    html+='<div class="rev"><b>'+(n+1)+'. <span class="qq"></span></b><div class="you"><span class="yy"></span></div><div class="right">Правильно: <span class="rr"></span></div>'+(g>0?'<div class="pts">Ответ близкий: +0,5 балла</div>':'')+'</div>';
    Q[n]._y=you;Q[n]._r=right;
   }
@@ -194,8 +197,7 @@ function finish(){
  Array.prototype.forEach.call($("review").querySelectorAll(".rev"),function(el){
   while(grade(k)>=1)k++;
   el.querySelector(".qq").textContent=Q[k].q;
-  el.querySelector(".yy").textContent="Твой ответ: "+Q[k]._y;
-  el.querySelector(".rr").textContent=Q[k]._r;
+  if(Q[k]._skip){el.querySelector(".skip").textContent=Q[k]._msg}else{el.querySelector(".yy").textContent="Твой ответ: "+Q[k]._y;el.querySelector(".rr").textContent=Q[k]._r}
   k++;
  });
 }
